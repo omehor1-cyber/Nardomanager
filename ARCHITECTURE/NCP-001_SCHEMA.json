@@ -1,0 +1,113 @@
+
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "NCP-001_SCHEMA",
+  "title": "Nardomanager Context Protocol",
+  "description": "Schema estrutural do protocolo NCP-001. Versão inicial para revisão.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol_version",
+    "project_id",
+    "investigation_id",
+    "timestamp_utc",
+    "artifact_versions",
+    "confirmed_state",
+    "decisions",
+    "contributions",
+    "evidence",
+    "preserved_divergences",
+    "pending_actions",
+    "authorization_status",
+    "integrity"
+  ],
+  "properties": {
+    "protocol_version": {
+      "type": "string",
+      "const": "NCP-001"
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "investigation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timestamp_utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "artifact_versions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "confirmed_state": {
+      "type": "object"
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "contributions": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "preserved_divergences": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "pending_actions": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "authorization_status": {
+      "type": "object"
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonicalization",
+        "hash_scope",
+        "sha256",
+        "sha3_256"
+      ],
+      "properties": {
+        "canonicalization": {
+          "type": "string",
+          "const": "RFC8785"
+        },
+        "hash_scope": {
+          "type": "string",
+          "const": "payload_without_integrity"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "sha3_256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
+      }
+    }
+  }
+}
