@@ -1,43 +1,51 @@
 
 # NCP-001 — Data Model
 
-**Identificador:** NCP-001-DM  
-**Versão:** 0.1-DRAFT  
-**Estado:** PROPOSTA TÉCNICA — PENDENTE DE REVISÃO  
+**Identificador:** NCP-001-DM
+**Versão:** 0.2-DRAFT
+**Estado:** REVISÃO TÉCNICA — PENDENTE DE APROVAÇÃO
 **Vinculação:** NCP-001
+**Base deliberativa:** NCP-001-CR-DECISION-001
 
 ## 1. Objetivo
 
-Definir a estrutura interna dos registros utilizados pelo NCP-001.
-
-Este documento complementa a especificação e o JSON Schema. Não constitui aprovação normativa nem implementação do protocolo.
+Definir a estrutura interna dos registros utilizados pelo NCP-001, incorporando as deliberações CR-01 a CR-05.
 
 ## 2. Convenções gerais
 
 - Identificadores devem ser únicos dentro do pacote.
 - Campos obrigatórios não podem ser omitidos.
-- Valores desconhecidos devem ser explicitamente representados, nunca inventados.
+- Valores desconhecidos devem ser explicitamente representados.
 - Datas e horários devem utilizar ISO 8601 em UTC, terminando em Z.
 - Registros históricos não devem ser sobrescritos silenciosamente.
 - Estados propostos não devem ser apresentados como aprovados.
+- Referências internas devem apontar para registros existentes.
 
 ## 3. confirmed_state
 
 Objeto que descreve o estado confirmado do projeto ou investigação.
 
-Campos propostos:
+Campos:
 
-- `status`: estado geral.
+- `status`: proposed, confirmed, partially_confirmed, unknown ou superseded.
 - `summary`: descrição objetiva.
-- `confirmed_at`: data da confirmação.
-- `confirmed_by`: agente ou autoridade responsável.
+- `confirmed_at`: data da confirmação, quando aplicável.
+- `confirmed_by`: autoridade ou agente responsável.
+- `evidence_refs`: identificadores das evidências relacionadas.
 - `limitations`: limitações conhecidas.
+
+Regras:
+
+- confirmed exige ao menos uma referência de evidência.
+- partially_confirmed exige ao menos uma referência de evidência.
+- unknown não pode ser apresentado como confirmação.
+- superseded indica que o estado foi substituído por outro registro.
 
 ## 4. decisions
 
 Lista de decisões registradas.
 
-Cada elemento deve conter:
+Cada elemento contém:
 
 - `decision_id`: identificador único.
 - `description`: conteúdo da decisão.
@@ -45,14 +53,17 @@ Cada elemento deve conter:
 - `responsible`: autoridade responsável.
 - `timestamp_utc`: data e hora.
 - `evidence_refs`: referências às evidências relacionadas.
+- `authorization_ref`: identificador da autorização correspondente.
 
-Uma decisão só pode ser marcada como approved quando houver autorização verificável.
+Regra crítica:
+
+Uma decisão com status approved deverá conter authorization_ref válido, correspondente a um registro existente em authorization_status.records.
 
 ## 5. contributions
 
 Lista de contribuições dos participantes.
 
-Cada elemento deve conter:
+Cada elemento contém:
 
 - `contribution_id`: identificador único.
 - `participant`: participante ou agente.
@@ -61,13 +72,13 @@ Cada elemento deve conter:
 - `artifact_refs`: artefatos relacionados.
 - `timestamp_utc`: data e hora.
 
-Uma contribuição não equivale automaticamente a uma decisão aprovada.
+Uma contribuição não equivale automaticamente a decisão aprovada, autorização ou validação.
 
 ## 6. evidence
 
 Lista de evidências.
 
-Cada elemento deve conter:
+Cada elemento contém:
 
 - `evidence_id`: identificador único.
 - `classification`: observed, demonstrated ou unknown.
@@ -83,7 +94,7 @@ Evidência ausente não pode ser tratada como confirmação.
 
 Lista de divergências preservadas.
 
-Cada elemento deve conter:
+Cada elemento contém:
 
 - `divergence_id`: identificador único.
 - `subject`: assunto da divergência.
@@ -92,13 +103,15 @@ Cada elemento deve conter:
 - `status`: open, resolved ou unresolved.
 - `resolution_record`: referência à resolução, se existente.
 
-A divergência não deve ser eliminada apenas para produzir consenso aparente.
+Uma divergência resolved deverá apontar para um registro de resolução.
+
+A ausência de consenso não constitui falha do protocolo.
 
 ## 8. pending_actions
 
 Lista de ações pendentes.
 
-Cada elemento deve conter:
+Cada elemento contém:
 
 - `action_id`: identificador único.
 - `description`: ação necessária.
@@ -108,21 +121,32 @@ Cada elemento deve conter:
 - `due_date`: prazo, quando definido.
 - `completion_evidence`: evidência de conclusão, quando existente.
 
-Uma ação concluída exige evidência verificável de conclusão.
+Uma ação completed exige evidência verificável de conclusão.
 
 ## 9. authorization_status
 
-Objeto de autorização.
+Objeto que mantém os registros de autorização.
 
-Campos propostos:
+Estrutura:
 
+- `records`: coleção de autorizações.
+
+Cada registro contém:
+
+- `authorization_id`: identificador único.
 - `state`: not_requested, pending, approved, rejected ou revoked.
 - `authority`: autoridade competente.
-- `scope`: escopo da autorização.
+- `scope`: escopo delimitado da autorização.
 - `timestamp_utc`: data e hora.
-- `authorization_ref`: referência ao registro comprobatório.
+- `record_ref`: referência ao documento ou registro comprobatório.
 
-A ausência de autorização deve ser interpretada como ausência de permissão.
+Regras:
+
+- Cada autorização deverá possuir identificador próprio.
+- Uma autorização deverá ser compatível com o escopo da decisão correspondente.
+- Uma autorização revoked não poderá sustentar novas transições críticas.
+- A ausência de autorização será interpretada como ausência de permissão.
+- Decisões approved deverão apontar para uma autorização existente e válida.
 
 ## 10. integrity
 
@@ -135,20 +159,34 @@ O objeto de integridade deverá conter:
 
 Os hashes serão calculados sobre o payload canônico, excluindo integralmente o próprio objeto integrity.
 
-A validação criptográfica será executada por componente específico, não apenas pelo JSON Schema.
+A verificação criptográfica será executada por componente específico.
 
-## 11. Pendências técnicas
+## 11. Referências e consistência
 
-1. Revisar os tipos e campos com os participantes.
-2. Definir formalmente os valores permitidos para cada enumeração.
-3. Atualizar o JSON Schema com as estruturas internas.
-4. Definir regras de consistência entre decisões, evidências e autorizações.
-5. Implementar canonicalização RFC 8785.
-6. Implementar geração e verificação dos hashes.
-7. Criar testes negativos e positivos do validador.
+O validador deverá verificar:
 
-## 12. Estado documental
+1. Unicidade dos identificadores.
+2. Existência de referências internas.
+3. Correspondência entre decisões aprovadas e autorizações.
+4. Existência de evidências para estados confirmados.
+5. Existência de evidência de conclusão para ações completed.
+6. Compatibilidade entre o escopo autorizado e a operação pretendida.
 
-Este modelo é uma proposta técnica.
+O JSON Schema verificará a estrutura. As referências entre registros e a compatibilidade semântica exigirão validação adicional.
 
-Não autoriza transições críticas, não comprova integridade criptográfica e não substitui a aprovação humana.
+## 12. Pendências técnicas
+
+1. Atualizar o JSON Schema.
+2. Formalizar as condições entre campos relacionados.
+3. Implementar validação de referências.
+4. Implementar canonicalização RFC 8785.
+5. Implementar geração e verificação de hashes.
+6. Criar testes positivos e negativos.
+
+## 13. Estado documental
+
+Esta versão incorpora as cinco propostas aceitas pela Direção Humana.
+
+Permanece DRAFT, pendente de revisão e aprovação normativa.
+
+Não representa implementação, validação operacional ou congelamento técnico.
