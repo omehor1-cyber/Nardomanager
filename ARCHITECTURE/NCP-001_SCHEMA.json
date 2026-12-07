@@ -15,7 +15,66 @@
     "confirmed_state",
     "decisions",
     "contributions",
-    "evidence",
+    
+"evidence": {
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "evidence_id",
+      "classification",
+      "description",
+      "source",
+      "timestamp_utc",
+      "limitations"
+    ],
+    "properties": {
+      "evidence_id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "classification": {
+        "enum": [
+          "observed",
+          "demonstrated",
+          "unknown"
+        ]
+      },
+      "description": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1
+      },
+      "artifact_hash": {
+        "type": "string",
+        "pattern": "^[a-fA-F0-9]{64}$"
+      },
+      "artifact_hash_algorithm": {
+        "type": "string",
+        "const": "SHA-256"
+      },
+      "timestamp_utc": {
+        "$ref": "#/$defs/utcTimestamp"
+      },
+      "limitations": {
+        "$ref": "#/$defs/stringArray"
+      }
+    },
+    "dependentRequired": {
+      "artifact_hash": [
+        "artifact_hash_algorithm"
+      ],
+      "artifact_hash_algorithm": [
+        "artifact_hash"
+      ]
+    }
+  }
+}
+
     "preserved_divergences",
     "pending_actions",
     "authorization_status",
