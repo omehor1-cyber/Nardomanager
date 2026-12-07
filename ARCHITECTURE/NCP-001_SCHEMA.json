@@ -7,20 +7,23 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "protocol_version",
-    "project_id",
-    "investigation_id",
-    "timestamp_utc",
-    "artifact_versions",
-    "confirmed_state",
-    "decisions",
-    "contributions",
     
-"evidence": {
-  "type": "array",
-  "items": {
-    "type": "object",
-    "additionalProperties": false,
+"required": [
+  "protocol_version",
+  "project_id",
+  "investigation_id",
+  "timestamp_utc",
+  "artifact_versions",
+  "confirmed_state",
+  "decisions",
+  "contributions",
+  "evidence",
+  "preserved_divergences",
+  "pending_actions",
+  "authorization_status",
+  "integrity"
+],
+
     "required": [
       "evidence_id",
       "classification",
