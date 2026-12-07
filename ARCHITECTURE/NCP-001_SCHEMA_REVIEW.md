@@ -5,7 +5,7 @@
 **Estado:** REVISÃO TÉCNICA — VALIDAÇÃO LOCAL PARCIAL  
 **Objeto:** `NCP-001_SCHEMA.json` v0.2  
 **Referência:** `NCP-001_DATA_MODEL.md` v0.2  
-**Data de atualização:** 06/12/2026
+**Data de atualização:** 07/12/2026
 
 ---
 
@@ -44,7 +44,7 @@ O modelo de dados define `timestamp_utc` como campo obrigatório de `evidence`, 
 
 **Decisão:** aprovado tornar `timestamp_utc` obrigatório em cada registro de `evidence`.
 
-**Verificação local:** aprovada. O teste comportamental confirmou a rejeição de uma evidência sem `timestamp_utc`.
+**Verificação local:** aprovada. Os testes comportamentais confirmaram a rejeição de uma evidência sem `timestamp_utc`.
 
 **Limite:** ainda são necessários testes específicos de valores inválidos, datas malformadas e restrição efetiva a UTC.
 
@@ -113,17 +113,18 @@ O JSON Schema não será considerado responsável por:
 
 Essas verificações pertencem a componentes adicionais do protocolo.
 
-## 5. Registro de validação local — 06/12/2026
+## 5. Registro de validação local — 06 e 07/12/2026
 
-Após as deliberações sobre SR-01 e SR-02, foi realizada validação local da cópia de `NCP-001_SCHEMA.json`.
+Após as deliberações sobre SR-01 e SR-02, foram realizadas validações locais da cópia de `NCP-001_SCHEMA.json`.
 
 ### 5.1 Ambiente
 
+- Sistema: Windows / PowerShell
 - Python: 3.12.10
 - Biblioteca: `jsonschema` 4.26.0
 - Dialeto: JSON Schema Draft 2020-12
 
-### 5.2 Verificações estruturais
+### 5.2 Verificações estruturais — 06/12/2026 e 07/12/2026
 
 | Verificação | Resultado |
 |---|---|
@@ -131,7 +132,9 @@ Após as deliberações sobre SR-01 e SR-02, foi realizada validação local da 
 | Identificação do Draft 2020-12 | CONFIRMADA |
 | `Draft202012Validator.check_schema` | APROVADA |
 
-### 5.3 Testes comportamentais
+As verificações estruturais foram repetidas em 07/12/2026 na cópia local atual do Schema.
+
+### 5.3 Testes comportamentais — 06/12/2026
 
 Foram executados seis testes sobre o subschema `evidence.items`, com acesso às definições referenciadas na raiz do Schema.
 
@@ -148,12 +151,45 @@ Foram executados seis testes sobre o subschema `evidence.items`, com acesso às 
 
 ### 5.4 Interpretação dos resultados
 
-Os testes confirmam, na cópia local examinada, o comportamento estrutural esperado para:
+Os testes de 06/12/2026 confirmaram, na cópia local examinada, o comportamento estrutural esperado para:
 
 - SR-01: obrigatoriedade de `timestamp_utc` em cada evidência;
 - SR-02: associação obrigatória entre `artifact_hash` e `artifact_hash_algorithm`, com algoritmo fixado em `SHA-256`.
 
 A validação comportamental foi limitada ao subschema de evidências. Não representa validação de instâncias completas do NCP-001 nem comprovação de conformidade integral do protocolo.
+
+### 5.5 Reexecução dos testes comportamentais — 07/12/2026
+
+Em 07/12/2026 foi realizada nova execução dos seis testes comportamentais, utilizando a cópia local atual do Schema.
+
+**Ambiente de execução:**
+
+- Sistema: Windows / PowerShell
+- Python: 3.12.10
+- Biblioteca `jsonschema`: 4.26.0
+- Arquivo validado: `NCP-001_SCHEMA.json`
+- Script temporário: `Documents/test_ncp001.py`
+
+**Escopo:** repetição dos seis testes comportamentais relativos às decisões SR-01 e SR-02, utilizando o subschema `evidence.items` e as definições referenciadas na raiz do Schema.
+
+**Resultados:**
+
+| Teste | Resultado |
+|---|---|
+| Timestamp válido | PASSOU |
+| Ausência de timestamp | PASSOU — rejeição esperada |
+| Hash sem algoritmo | PASSOU — rejeição esperada |
+| Algoritmo sem hash | PASSOU — rejeição esperada |
+| Algoritmo diferente de SHA-256 | PASSOU — rejeição esperada |
+| Declaração de hash com SHA-256 | PASSOU |
+
+**Resultado consolidado: 6/6 PASSOU.**
+
+Os testes confirmaram novamente o comportamento esperado das regras SR-01 e SR-02 no subschema `evidence.items`.
+
+**Limitações:** esta execução não comprova a validação de instâncias completas do Schema, a integridade criptográfica real dos artefatos, nem a conclusão das verificações SR-03, SR-04 e SR-05.
+
+O script utilizado é temporário e não integra o artefato oficial do NCP-001.
 
 ## 6. Pendências técnicas
 
@@ -171,7 +207,7 @@ Permanecem necessárias as seguintes atividades:
 
 **Estado:** VALIDAÇÃO LOCAL PARCIAL — SR-01 E SR-02 VERIFICADOS.
 
-Os resultados documentados neste registro correspondem aos testes realizados na cópia local em 06/12/2026.
+Os resultados documentados neste registro correspondem às validações estruturais realizadas em 06/12/2026 e 07/12/2026 e aos testes comportamentais realizados nessas mesmas datas.
 
 A validação confirma os comportamentos testados no subschema de evidências e a validade estrutural do Schema contra o meta-schema Draft 2020-12.
 
