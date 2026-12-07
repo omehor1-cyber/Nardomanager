@@ -7,77 +7,15 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    
-"required": [
-  "protocol_version",
-  "project_id",
-  "investigation_id",
-  "timestamp_utc",
-  "artifact_versions",
-  "confirmed_state",
-  "decisions",
-  "contributions",
-  "evidence",
-  "preserved_divergences",
-  "pending_actions",
-  "authorization_status",
-  "integrity"
-],
-
-    "required": [
-      "evidence_id",
-      "classification",
-      "description",
-      "source",
-      "timestamp_utc",
-      "limitations"
-    ],
-    "properties": {
-      "evidence_id": {
-        "type": "string",
-        "minLength": 1
-      },
-      "classification": {
-        "enum": [
-          "observed",
-          "demonstrated",
-          "unknown"
-        ]
-      },
-      "description": {
-        "type": "string",
-        "minLength": 1
-      },
-      "source": {
-        "type": "string",
-        "minLength": 1
-      },
-      "artifact_hash": {
-        "type": "string",
-        "pattern": "^[a-fA-F0-9]{64}$"
-      },
-      "artifact_hash_algorithm": {
-        "type": "string",
-        "const": "SHA-256"
-      },
-      "timestamp_utc": {
-        "$ref": "#/$defs/utcTimestamp"
-      },
-      "limitations": {
-        "$ref": "#/$defs/stringArray"
-      }
-    },
-    "dependentRequired": {
-      "artifact_hash": [
-        "artifact_hash_algorithm"
-      ],
-      "artifact_hash_algorithm": [
-        "artifact_hash"
-      ]
-    }
-  }
-}
-
+    "protocol_version",
+    "project_id",
+    "investigation_id",
+    "timestamp_utc",
+    "artifact_versions",
+    "confirmed_state",
+    "decisions",
+    "contributions",
+    "evidence",
     "preserved_divergences",
     "pending_actions",
     "authorization_status",
@@ -153,7 +91,9 @@
                 ]
               }
             },
-            "required": ["status"]
+            "required": [
+              "status"
+            ]
           },
           "then": {
             "properties": {
@@ -220,10 +160,14 @@
               "const": "approved"
             }
           },
-          "required": ["status"]
+          "required": [
+            "status"
+          ]
         },
         "then": {
-          "required": ["authorization_ref"]
+          "required": [
+            "authorization_ref"
+          ]
         }
       }
     },
@@ -275,6 +219,7 @@
           "classification",
           "description",
           "source",
+          "timestamp_utc",
           "limitations"
         ],
         "properties": {
@@ -301,12 +246,24 @@
             "type": "string",
             "pattern": "^[a-fA-F0-9]{64}$"
           },
+          "artifact_hash_algorithm": {
+            "type": "string",
+            "const": "SHA-256"
+          },
           "timestamp_utc": {
             "$ref": "#/$defs/utcTimestamp"
           },
           "limitations": {
             "$ref": "#/$defs/stringArray"
           }
+        },
+        "dependentRequired": {
+          "artifact_hash": [
+            "artifact_hash_algorithm"
+          ],
+          "artifact_hash_algorithm": [
+            "artifact_hash"
+          ]
         }
       }
     },
@@ -360,10 +317,14 @@
               "const": "resolved"
             }
           },
-          "required": ["status"]
+          "required": [
+            "status"
+          ]
         },
         "then": {
-          "required": ["resolution_record"]
+          "required": [
+            "resolution_record"
+          ]
         }
       }
     },
@@ -418,17 +379,23 @@
               "const": "completed"
             }
           },
-          "required": ["status"]
+          "required": [
+            "status"
+          ]
         },
         "then": {
-          "required": ["completion_evidence"]
+          "required": [
+            "completion_evidence"
+          ]
         }
       }
     },
     "authorization_status": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["records"],
+      "required": [
+        "records"
+      ],
       "properties": {
         "records": {
           "type": "array",
